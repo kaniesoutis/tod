@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trust or Doubt</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #fff1d6;
+      color: #241407;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .app {
+      width: 70%;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .card {
+      background: white;
+      border: 4px solid #241407;
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 8px 8px 0 #241407;
+      width: 100%;
+      height: 520px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card-inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 48px;
+      line-height: 0.95;
+      margin: 0 0 12px;
+      font-weight: 900;
+    }
+
+    h3 {
+      font-size: 40px;
+      margin: 8px 0 0;
+      font-weight: 900;
+    }
+
+    p { margin: 0; }
+
+    .sub {
+      margin-bottom: 24px;
+      font-size: 14px;
+      font-weight: 800;
+      color: rgba(36, 20, 7, 0.6);
+    }
+
+    input {
+      width: 100%;
+      border: 2px solid rgba(0, 0, 0, 0.1);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    button {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      color: #241407;
+    }
+
+    button:active { transform: translateY(2px); }
+
+    .primary {
+      width: 100%;
+      background: #fb923c;
+      box-shadow: 0 6px 0 #c2410c;
+    }
+
+    .black { background: #111; color: white; }
+    .gray { background: #d1d5db; }
+    .green { background: #4ade80; }
+    .red { background: #f87171; }
+
+    .exit {
+      margin-bottom: 12px;
+      background: white;
+      box-shadow: 0 4px 0 #241407;
+      border-radius: 999px;
+      font-size: 14px;
+      padding: 10px 16px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .score-card {
+      background: #fff;
+      border: 2px solid #241407;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: left;
+      position: relative;
+    }
+
+    .score-card.active {
+      border-color: #fb923c;
+      box-shadow: 0 0 0 3px rgba(251,146,60,0.25);
+    }
+
+    .score-name {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .lives {
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .turn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      color: white;
+      background: #fb923c;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 6px;
+      border-radius: 999px;
+    }
+
+    .food {
+      font-size: 150px;
+      line-height: 1;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .helper {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: rgba(36, 20, 7, 0.55);
+    }
+
+    .section {
+      margin-top: 6px;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    
+
+    .bluff-preview {
+      margin-top: 10px;
+      margin-bottom: 12px;
+      font-style: italic;
+      color: rgba(36, 20, 7, 0.75);
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .result-icon { font-size: 72px; }
+
+    .result-message {
+      max-width: 360px;
+      margin: 12px auto 0;
+      font-weight: 900;
+    }
+
+    .winner-box {
+      margin-top: 20px;
+      background: #fff1d6;
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 480px) {
+      .app { width: 92%; }
+      .card {
+        height: 500px;
+        padding: 16px;
+        box-shadow: 6px 6px 0 #241407;
+      }
+      .food { font-size: 120px; }
+      input { padding: 11px; font-size: 14px; }
+      button { padding: 11px 14px; font-size: 14px; }
+      h1 { font-size: 42px; }
+      h3 { font-size: 34px; }
+      
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div id="startScreen" class="card">
+      <h1>Trust or Doubt</h1>
+      <p class="sub">Bluff your friend. Don’t get poisoned.</p>
+      <input id="p1Input" placeholder="Player 1" />
+      <input id="p2Input" placeholder="Player 2" />
+      <button class="primary" onclick="startGame()">Start</button>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+      <div class="score-grid">
+        <div id="p1Card" class="score-card">
+          <div id="p1Name" class="score-name">Player 1</div>
+          <div id="p1Lives" class="lives">❤️❤️❤️</div>
+          <div id="p1Turn" class="turn hidden">turn</div>
+        </div>
+        <div id="p2Card" class="score-card">
+          <div id="p2Name" class="score-name">Player 2</div>
+          <div id="p2Lives" class="lives">❤️❤️❤️</div>
+          <div id="p2Turn" class="turn hidden">turn</div>
+        </div>
+      </div>
+
+      <button class="exit" onclick="resetToHome()">✕ Exit</button>
+
+      <section class="card">
+        <div class="card-inner">
+          <div id="dishEmoji" class="food">🍣</div>
+
+          <div id="prepareArea" class="section">
+            <p id="prepareText" style="font-weight:900;">Player 1, secretly choose:</p>
+            <p id="hideText" class="helper">Do not let Player 2 see this.</p>
+            <div class="button-row">
+              <button class="green" onclick="setPoison('safe')">Safe 😇</button>
+              <button class="red" onclick="setPoison('poison')">Poison ☠️</button>
+            </div>
+          </div>
+
+          <div id="serveArea" class="section hidden">
+            <p id="serveText" class="helper" style="font-weight:900;">Your bluff:</p>
+            <p id="bluffPreview" class="bluff-preview">“Bro just eat it”</p>
+            <button class="gray" style="margin-bottom:10px;" onclick="generateBluff()">Generate New Bluff</button>
+            <button id="givePhoneBtn" class="black" onclick="handOver()">Give phone</button>
+          </div>
+
+          <div id="decisionArea" class="section hidden">
+            <p id="decisionText" style="font-weight:900;">Do you trust your server tonight?</p>
+            <div class="button-row">
+              <button class="green" onclick="decide('trust')">Trust 🤝</button>
+              <button class="red" onclick="decide('doubt')">Doubt 🤨</button>
+            </div>
+          </div>
+
+          <div id="revealArea" class="section hidden">
+            <div id="resultIcon" class="result-icon">✅</div>
+            <h3 id="resultTitle">SAFE</h3>
+            <p id="resultMessage" class="result-message">Message</p>
+            <button id="nextBtn" class="black" style="margin-top:20px;" onclick="nextRound()">Next</button>
+
+            <div id="winnerBox" class="winner-box hidden">
+              <p id="winnerText" style="font-size:24px;font-weight:900;">Player wins</p>
+              <div class="button-row">
+                <button class="black" onclick="takeRevenge()">Take Revenge</button>
+                <button class="gray" onclick="resetToHome()">Exit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const DISHES = [
+      { name: "Sushi", emoji: "🍣" }, { name: "Pizza", emoji: "🍕" }, { name: "Momo", emoji: "🥟" },
+      { name: "Burger", emoji: "🍔" }, { name: "Pasta", emoji: "🍝" }, { name: "Taco", emoji: "🌮" },
+      { name: "Ramen", emoji: "🍜" }, { name: "Biryani", emoji: "🍛" }, { name: "Dumpling", emoji: "🥟" },
+      { name: "Hot Dog", emoji: "🌭" }, { name: "Fries", emoji: "🍟" }, { name: "Fried Chicken", emoji: "🍗" },
+      { name: "Steak", emoji: "🥩" }, { name: "Curry", emoji: "🍲" }, { name: "Rice Bowl", emoji: "🍚" },
+      { name: "Noodles", emoji: "🍝" }, { name: "Salad", emoji: "🥗" }, { name: "Sandwich", emoji: "🥪" },
+      { name: "Burrito", emoji: "🌯" }, { name: "Falafel", emoji: "🧆" }, { name: "Pancake", emoji: "🥞" },
+      { name: "Waffle", emoji: "🧇" }, { name: "Croissant", emoji: "🥐" }, { name: "Pretzel", emoji: "🥨" },
+      { name: "Donut", emoji: "🍩" }, { name: "Cake", emoji: "🎂" }, { name: "Cupcake", emoji: "🧁" },
+      { name: "Ice Cream", emoji: "🍨" }, { name: "Chocolate", emoji: "🍫" }, { name: "Popcorn", emoji: "🍿" },
+    ];
+
+    const MAX_LIVES = 3;
+
+    const BLUFF_LINES = [
+      "If this is poison I’ll delete my Instagram 😭", "Bro just eat it", "I would never do you like that",
+      "You trust me right?", "Don’t be scared 💀", "Swear on everything, it’s clean",
+      "Close your eyes and go for it", "You’re overthinking again", "I’m literally smiling, relax",
+      "It smells fine, doesn’t it?", "I’d eat it myself… after you", "Be brave for once",
+      "You always doubt me 🤨", "Trust is a choice", "This is the safe one", "No games, just eat",
+      "You’ll regret doubting", "I’m offended you think I’d poison you", "I cooked this myself",
+      "It’s fresh, I promise", "Last chance to trust me", "Don’t make it awkward", "Just one bite",
+      "Easy win if you trust", "Think fast", "No tricks… maybe", "Your call", "I’m being honest",
+      "Stop reading my face", "Focus on the food", "It’s harmless", "I wouldn’t risk it", "You know me",
+      "It’s clean today", "No poison this round", "All good", "Green light", "Safe play", "Go for it",
+      "You got this", "Trust the vibe", "No bad energy here", "Nothing to worry about", "Totally fine",
+      "No reason to doubt", "Just eat", "Chill and trust", "It’s okay", "Safe choice", "Believe me"
+    ];
+
+    const QUESTIONS = [
+      "Do you trust your server tonight?", "Is your server trustworthy?", "Would they really do this to you?",
+      "Do you think this is safe to eat?", "Is this a trap or a safe bite?", "Would you bet your life on this?",
+      "Do you believe that face?", "Are they being honest right now?", "Is this kindness or chaos?",
+      "Would you risk it?", "Safe choice… or last mistake?", "Do you trust the vibe?", "Are they playing you?",
+      "Would they poison you for fun?", "Is this love or betrayal?", "Do you feel safe with this?",
+      "Trust them… or save yourself?", "Is this clean or dangerous?", "Do you believe their words?",
+      "Is your gut saying trust?", "Would you take the bite?", "Safe plate or silent killer?",
+      "Do you trust this moment?", "Is this harmless… or not?", "Are you overthinking or underthinking?",
+      "Would you regret trusting?", "Do you think they care?", "Is this a good idea?",
+      "Trust or protect yourself?", "Would you risk your last life on this?"
+    ];
+
+    const REACTIONS = {
+      trustPoison: ["you trusted at the worst possible time ☠️", "that trust was expensive 😭", "you got played without a receipt", "the betrayal was served hot", "you believed the wrong smile", "that bite had emotional damage", "you got cooked", "that was personal"],
+      trustSafe: ["you trusted correctly. rare healthy friendship moment ✅", "clean bite. clean trust", "you survived because you believed", "respect. trust worked this time", "friendship is not dead yet", "no poison, just peace"],
+      doubtPoison: ["good call. you didn’t fall for it 😏", "you caught the poison like a detective", "that face was suspicious and you knew it", "you read them perfectly", "their bluff got exposed", "elite survival instinct"],
+      doubtSafe: ["you doubted them but they were actually real this time 🤡", "paranoia took your life", "you ruined a perfectly safe bite", "trust issues won again", "safe food, unsafe decision"]
+    };
+
+    let game = newGame();
+
+    function newGame() {
+      return {
+        screen: "start", server: 1, player1: "Player 1", player2: "Player 2",
+        p1Lives: MAX_LIVES, p2Lives: MAX_LIVES,
+        dishIndex: Math.floor(Math.random() * DISHES.length), usedDishes: [],
+        hiddenPoison: null, result: null, message: "", usedBluffs: [], usedReactions: [],
+        selectedBluff: ""
+      };
+    }
+
+    function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function randUnique(list, used) {
+      const pool = list.filter((x) => !used.includes(x));
+      return rand(pool.length ? pool : list);
+    }
+
+    function getRandomDishIndex(usedDishes = []) {
+      const allIndexes = DISHES.map((_, index) => index);
+      const availableIndexes = allIndexes.filter((index) => !usedDishes.includes(index));
+      return rand(availableIndexes.length ? availableIndexes : allIndexes);
+    }
+
+    function show(id) { document.getElementById(id).classList.remove("hidden"); }
+    function hide(id) { document.getElementById(id).classList.add("hidden"); }
+    function setText(id, text) { document.getElementById(id).textContent = text; }
+
+    function startGame() {
+      const firstDish = getRandomDishIndex([]);
+      game = {
+        ...newGame(), screen: "prepare",
+        player1: document.getElementById("p1Input").value.trim() || "Player 1",
+        player2: document.getElementById("p2Input").value.trim() || "Player 2",
+        dishIndex: firstDish, usedDishes: [firstDish]
+      };
+      render();
+    }
+
+    function resetToHome() { game = newGame(); render(); }
+
+    function setPoison(type) {
+      game.hiddenPoison = type;
+      game.screen = "serve";
+      generateBluff(false);
+      render();
+    }
+
+    function generateBluff(shouldRender = true) {
+      const line = randUnique(BLUFF_LINES, game.usedBluffs);
+      game.selectedBluff = line;
+      game.usedBluffs = game.usedBluffs.includes(line) ? [line] : [...game.usedBluffs, line];
+      if (shouldRender) render();
+    }
+
+    function handOver() { game.screen = "decision"; render(); }
+
+    function decide(choice) {
+      const isPoison = game.hiddenPoison === "poison";
+      const trusted = choice === "trust";
+      const chooserIsP1 = game.server === 2;
+
+      function loseLife() {
+        if (chooserIsP1) game.p1Lives -= 1;
+        else game.p2Lives -= 1;
+      }
+
+      let bucket = "";
+      if (trusted && isPoison) { loseLife(); bucket = "trustPoison"; }
+      if (trusted && !isPoison) bucket = "trustSafe";
+      if (!trusted && isPoison) bucket = "doubtPoison";
+      if (!trusted && !isPoison) { loseLife(); bucket = "doubtSafe"; }
+
+      const chooserName = game.server === 1 ? game.player2 : game.player1;
+      const reaction = randUnique(REACTIONS[bucket], game.usedReactions);
+      game.usedReactions = game.usedReactions.includes(reaction) ? [reaction] : [...game.usedReactions, reaction];
+      game.message = `${chooserName}, ${reaction}`;
+      game.result = { isPoison, trusted };
+      game.screen = game.p1Lives <= 0 || game.p2Lives <= 0 ? "gameover" : "reveal";
+      render();
+    }
+
+    function nextRound() {
+      const nextDish = getRandomDishIndex(game.usedDishes);
+      game.screen = "prepare";
+      game.server = game.server === 1 ? 2 : 1;
+      game.dishIndex = nextDish;
+      game.usedDishes = game.usedDishes.includes(nextDish) ? [nextDish] : [...game.usedDishes, nextDish];
+      game.hiddenPoison = null;
+      game.result = null;
+      game.message = "";
+      game.selectedBluff = "";
+      render();
+    }
+
+    function takeRevenge() {
+      const oldP1 = game.player1;
+      const oldP2 = game.player2;
+      const firstDish = getRandomDishIndex([]);
+      game = { ...newGame(), screen: "prepare", player1: oldP1, player2: oldP2, dishIndex: firstDish, usedDishes: [firstDish] };
+      render();
+    }
+
+    function renderScores() {
+      setText("p1Name", game.player1);
+      setText("p2Name", game.player2);
+      setText("p1Lives", "❤️".repeat(game.p1Lives) + "🤍".repeat(MAX_LIVES - game.p1Lives));
+      setText("p2Lives", "❤️".repeat(game.p2Lives) + "🤍".repeat(MAX_LIVES - game.p2Lives));
+      document.getElementById("p1Card").classList.toggle("active", game.server === 1);
+      document.getElementById("p2Card").classList.toggle("active", game.server === 2);
+      document.getElementById("p1Turn").classList.toggle("hidden", game.server !== 1);
+      document.getElementById("p2Turn").classList.toggle("hidden", game.server !== 2);
+    }
+
+    function renderBluff() {
+      setText("bluffPreview", `“${game.selectedBluff || ""}”`);
+    }
+
+    function render() {
+      if (game.screen === "start") {
+        show("startScreen"); hide("gameScreen"); return;
+      }
+
+      hide("startScreen"); show("gameScreen");
+      renderScores();
+
+      const dish = DISHES[game.dishIndex];
+      const serverName = game.server === 1 ? game.player1 : game.player2;
+      const chooserName = game.server === 1 ? game.player2 : game.player1;
+
+      setText("dishEmoji", dish.emoji);
+      setText("prepareText", `${serverName}, secretly choose:`);
+      setText("hideText", `Do not let ${chooserName} see this.`);
+      setText("serveText", `${serverName}, pick your bluff for ${chooserName}:`);
+      setText("givePhoneBtn", `Give phone to ${chooserName}`);
+      setText("decisionText", rand(QUESTIONS));
+
+      hide("prepareArea"); hide("serveArea"); hide("decisionArea"); hide("revealArea"); hide("winnerBox"); show("nextBtn");
+
+      if (game.screen === "prepare") show("prepareArea");
+      if (game.screen === "serve") { show("serveArea"); renderBluff(); }
+      if (game.screen === "decision") show("decisionArea");
+
+      if (game.screen === "reveal" || game.screen === "gameover") {
+        show("revealArea");
+        const isPoison = game.result && game.result.isPoison;
+        setText("resultIcon", isPoison ? "☠️" : "✅");
+        setText("resultTitle", isPoison ? "POISON" : "SAFE");
+        setText("resultMessage", game.message);
+
+        if (game.screen === "gameover") {
+          hide("nextBtn"); show("winnerBox");
+          const winner = game.p1Lives <= 0 ? game.player2 : game.player1;
+          setText("winnerText", `${winner} wins`);
+        }
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
